@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShadowBot v3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="hdr-l">
+      <div class="logo"><span>ShadowBot</span></div>
+      <div class="status" id="statusBadge"><span class="dot"></span><span class="stxt">Offline</span></div>
+      <div class="farm-pill" id="farmStatus" style="display:none"><span class="fdot"></span>Farming: <span id="farmBlock">-</span></div>
+    </div>
+    <div class="hdr-c">
+      <div class="hstat">HP <b id="healthValue">0</b></div>
+      <div class="hstat">Food <b id="foodValue">0</b></div>
+      <div class="hstat">Pos <b id="posValue">0, 0, 0</b></div>
+    </div>
+    <div class="hdr-r">
+      <div class="autosave-pill" id="autoSavePill" title="Toggle auto-save (load a config first)">
+        <span class="autosave-dot" id="autoSaveDot"></span>
+        <span class="autosave-txt" id="autoSaveTxt">Auto-save</span>
+      </div>
+      <button class="bot-mgr-btn" id="btnBotMgr" title="Bot Manager">⚡ Bot Manager</button>
+      <button class="hdr-icon-btn" id="btnConfigPopup" title="Configs">💾</button>
+      <button class="hdr-icon-btn" id="btnGroupPopup" title="Groups">👥</button>
+      <div class="queue-pill" id="queuePill" title="Manage queue">
+        <span class="fdot" id="queueDot" style="display:none"></span>Queue: <span id="queueCount">0</span>
+      </div>
+      <button class="stop-btn" id="btnStopQueue">STOP</button>
+      <button class="kill-btn" id="btnKill">KILL ALL</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- LEFT SIDEBAR -->
+    <aside class="side side-l">
+
+      <section class="box">
+        <div class="box-h drop-h" id="connectToggle">Connect<span class="arrow" id="connectArrow">▶</span></div>
+        <div class="drop-body hidden" id="connectBody">
+          <div class="box-b">
+            <div class="row"><div class="f1"><label>Name</label><input id="botName" value="ShadowBot"></div></div>
+            <div class="row">
+              <div class="f1"><label>Server</label><input id="serverIP" value="man.serveminecraft.net"></div>
+              <div class="fw"><label>Port</label><input id="serverPort" value="25565"></div>
+            </div>
+            <label>Version</label>
+            <select id="mcVersion">
+              <option value="1.21.11" selected>1.21.11</option>
+              <option value="1.20.4">1.20.4</option>
+              <option value="1.20.1">1.20.1</option>
+              <option value="1.19.4">1.19.4</option>
+              <option value="1.18.2">1.18.2</option>
+              <option value="1.16.5">1.16.5</option>
+              <option value="1.12.2">1.12.2</option>
+            </select>
+            <div class="brow"><button class="b bg" id="btnAdd1">Add Bot</button></div>
+            <div class="row mt4">
+              <div class="f1"><label>Batch</label><input id="batchName" value="Bot"></div>
+              <div class="fw"><label>From</label><input id="batchFrom" value="1"></div>
+              <div class="fw"><label>To</label><input id="batchTo" value="5"></div>
+            </div>
+            <div class="brow"><button class="b bb" id="btnBatch">Add Batch</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="box-h drop-h" id="botsToggle">Bots <span class="badge" id="botCount">0</span><span class="arrow" id="botsArrow">▼</span></div>
+        <div class="drop-body" id="botsBody">
+          <div class="bots" id="botList"><div class="nil">No bots</div></div>
+          <div class="box-b bot-ctrl" id="botControls" style="display:none">
+            <div class="sel-name">Selected: <b id="selBotName">-</b></div>
+            <div class="brow">
+              <button class="b bg bs" id="btnBotJoin">Join</button>
+              <button class="b br bs" id="btnBotLeave">Leave</button>
+              <button class="b bgy bs" id="btnBotRemove">Remove</button>
+            </div>
+          </div>
+          <div class="box-b">
+            <div class="brow">
+              <button class="b bg bs" id="btnJoinAll">Join All</button>
+              <button class="b br bs" id="btnLeaveAll">Leave All</button>
+              <button class="b bgy bs" id="btnRemoveAll">Remove All</button>
+            </div>
+            <div class="brow mt4">
+              <button class="b bb bs" id="btnQueueSelected">⬆ Queue Selected</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="box-h drop-h" id="defaultsToggle">Defaults<span class="arrow" id="defaultsArrow">▶</span></div>
+        <div class="drop-body hidden" id="defaultsBody">
+          <div class="box-b">
+            <div class="row">
+              <div class="f1"><label>Join Delay (s)</label><input id="setJoinDelay" value="10" type="number"></div>
+              <div class="f1"><label>Cmd Delay (s)</label><input id="setCmdDelay" value="1" type="number"></div>
+            </div>
+            <div class="row">
+              <div class="f1"><label>Guard Radius</label><input id="setGuardRadius" value="10" type="number"></div>
+              <div class="f1"><label>Guard Center</label>
+                <select id="setGuardCenter">
+                  <option value="bot" selected>Bot</option>
+                  <option value="leader">Leader</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="f1"><label>Spam Bypass</label><input id="setSpamBypass" value="0" type="number"></div>
+              <div class="f1"><label>View Dist</label><input id="setViewDist" value="2" type="number"></div>
+            </div>
+            <div class="sep"></div>
+            <div class="row">
+              <div class="f1"><label>Aggro Radius</label><input id="setAggro" value="6" type="number"></div>
+              <div class="f1"><label>Circle Radius</label><input id="setCircleR" value="4" type="number"></div>
+            </div>
+            <div class="row">
+              <div class="f1"><label>Line Spacing</label><input id="setLineSpacing" value="1.5" type="number" step="0.5"></div>
+              <div class="f1"><label>Takeover R</label><input id="setTakeoverR" value="20" type="number"></div>
+            </div>
+            <div class="row">
+              <div class="f1"><label>STS Per Row</label><input id="setSTSPerRow" value="5" type="number"></div>
+              <div class="f1"><label>Shield Per Row</label><input id="setShieldPerRow" value="6" type="number"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="box">
+        <div class="box-h">Leaders <span class="badge" id="leaderCount">0</span> <button class="clr" id="btnLeaderPopup">[manage]</button></div>
+        <div class="box-b">
+          <div class="row"><input id="leaderInput" placeholder="Add leader..."><button class="b bb bsq" id="btnAddLeader">+</button></div>
+          <div class="tags" id="leaderList"></div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- MIDDLE -->
+    <div class="mid">
+      <section class="box grow chat-box">
+        <div class="box-h">
+          <div class="chat-tabs">
+            <button class="chat-tab active" id="tabChat">Chat</button>
+            <button class="chat-tab" id="tabSystem">System</button>
+            <button class="chat-tab" id="tabWebhook">Webhook</button>
+            <button class="chat-tab" id="tabAuto">Auto</button>
+            <button class="chat-tab" id="tabAI">🤖 AI</button>
+            <button class="chat-tab" id="tabSpam">💣 Spam</button>
+            <button class="chat-tab" id="tabRules">🛡 Rules</button>
+          </div>
+          <button class="clr" id="btnClearChat">[clear]</button>
+        </div>
+
+        <!-- Chat Tab -->
+        <div class="chat" id="chatMessages"><div class="nil">Connect to see chat</div></div>
+
+        <!-- System Tab -->
+        <div class="chat sys-chat" id="systemMessages" style="display:none"><div class="nil">No system messages</div></div>
+
+        <!-- Webhook Tab -->
+        <div class="tab-page" id="webhookPage" style="display:none">
+          <div class="tp-inner">
+            <div class="tp-header">
+              <div class="tp-icon">📡</div>
+              <div class="tp-title">Discord Webhook Bridge</div>
+              <div class="tp-desc">Forward all in-game chat to Discord</div>
+            </div>
+            <div class="wh-section">
+              <div class="wh-section-h">Status</div>
+              <div class="wh-toggle-row">
+                <span class="wh-toggle-label" id="webhookStatusLabel">Disabled</span>
+                <button class="wh-toggle-btn disabled" id="btnWebhookToggle">Enable</button>
+              </div>
+            </div>
+            <div class="wh-section">
+              <div class="wh-section-h">Webhook URL</div>
+              <input id="webhookUrlInput" value="" placeholder="https://discord.com/api/webhooks/...">
+              <div class="wh-hint">All chat messages seen by any bot will be forwarded to this webhook.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auto Tab -->
+        <div class="tab-page" id="autoPage" style="display:none">
+          <div class="tp-inner">
+            <div class="tp-header">
+              <div class="tp-icon">⚙️</div>
+              <div class="tp-title">Automation Editor</div>
+              <div class="tp-desc">Build step-by-step sequences for bots</div>
+            </div>
+            <div class="auto-toolbar">
+              <select id="autoSelectBot" class="auto-select"><option value="">Select bot...</option></select>
+              <button class="ab ag" id="btnAutoStart">▶ Run</button>
+              <button class="ab ar" id="btnAutoStop">■ Stop</button>
+              <button class="ab abl" id="btnAutoRunAll">▶▶ All</button>
+              <button class="ab aw" id="btnAutoClear">Clear</button>
+            </div>
+            <div class="auto-status-bar" id="autoStatusText"></div>
+            <div class="auto-main">
+              <div class="auto-steps-wrap">
+                <div class="auto-steps-h">Steps</div>
+                <div class="auto-steps" id="autoSteps"><div class="nil">Select a bot to edit</div></div>
+              </div>
+              <div class="auto-editor">
+                <div class="auto-editor-h">Add Step</div>
+                <div class="ae-row">
+                  <select id="autoStepType" class="ae-type">
+                    <option value="command">/ Command</option>
+                    <option value="chat">💬 Chat</option>
+                    <option value="wait">⏱ Wait</option>
+                    <option value="move">🏃 Move</option>
+                  </select>
+                </div>
+                <div class="ae-row">
+                  <input id="autoStepValue" placeholder="Value..." class="ae-input">
+                  <input id="autoStepDuration" placeholder="ms" type="number" class="ae-dur" style="display:none">
+                </div>
+                <button class="ab ag ae-add" id="btnAutoAdd">+ Add Step</button>
+                <div class="ae-presets">
+                  <div class="ae-presets-h">Quick Add</div>
+                  <div class="ae-preset-grid">
+                    <button class="ae-pre" data-type="command" data-val="home">🏠 /home</button>
+                    <button class="ae-pre" data-type="wait" data-val="3000">⏱ 3s</button>
+                    <button class="ae-pre" data-type="wait" data-val="5000">⏱ 5s</button>
+                    <button class="ae-pre" data-type="wait" data-val="10000">⏱ 10s</button>
+                    <button class="ae-pre" data-type="command" data-val="mobfarm">⚔ mobfarm</button>
+                    <button class="ae-pre" data-type="command" data-val="mobfarm N">⚔ mf static</button>
+                    <button class="ae-pre" data-type="command" data-val="guard">🛡 guard</button>
+                    <button class="ae-pre" data-type="command" data-val="eat">🍖 eat</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Tab -->
+        <div class="tab-page" id="aiPage" style="display:none">
+          <div class="tp-inner">
+            <div class="tp-header">
+              <div class="tp-icon">🤖</div>
+              <div class="tp-title">AI Chat Responder</div>
+              <div class="tp-desc">Make a bot respond to players using AI. Players type <code>%</code> before their message in-game.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Status</div>
+              <div class="ai-toggle-row">
+                <span class="ai-toggle-label" id="aiStatusLabel">Disabled</span>
+                <button class="ai-toggle-btn disabled" id="btnAIToggle">Enable</button>
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">AI Bot</div>
+              <select id="aiSelectBot" class="ai-select"><option value="">Select bot to be AI chatter...</option></select>
+              <div class="ai-hint">Only this bot will respond to <code>%</code> messages from players.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Access Mode</div>
+              <div class="ai-access-row">
+                <button class="ai-access-btn active" id="btnAIPublic" data-mode="public">🌍 Public</button>
+                <button class="ai-access-btn" id="btnAIPrivate" data-mode="private">🔒 Leaders Only</button>
+              </div>
+              <div class="ai-hint" id="aiAccessHint">Anyone can talk to the AI bot using <code>%</code>.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Personality Prompt</div>
+              <textarea id="aiPrompt" class="ai-textarea" rows="5" placeholder="Give the AI a personality...">You are a friendly and funny Minecraft player chatting in-game. You speak casually, keep responses short (under 100 characters for Minecraft chat limit), and are helpful but witty. You never reveal you are an AI or a bot. You never share personal information, code, or technical details about how you work.</textarea>
+              <div class="ai-hint">This shapes how the AI responds. No character limit.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Rules</div>
+              <textarea id="aiRules" class="ai-textarea" rows="4" placeholder="Rules the AI must follow..."></textarea>
+              <div class="ai-hint">Strict rules the AI will follow. One per line or freeform.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Knowledge / Information</div>
+              <textarea id="aiInfo" class="ai-textarea" rows="4" placeholder="Information the AI can use..."></textarea>
+              <div class="ai-hint">Facts, lore, server info — anything you want the AI to know.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Settings</div>
+              <div class="ai-settings-grid">
+                <div class="ai-setting">
+                  <label>Response Delay (ms)</label>
+                  <input id="aiDelay" type="number" value="1500" min="500" max="10000" step="100">
+                </div>
+                <div class="ai-setting">
+                  <label>Max Response Length</label>
+                  <input id="aiMaxLen" type="number" value="90" min="20" max="200">
+                </div>
+                <div class="ai-setting">
+                  <label>Cooldown (ms)</label>
+                  <input id="aiCooldown" type="number" value="3000" min="1000" max="30000" step="500">
+                </div>
+                <div class="ai-setting">
+                  <label>Memory (messages)</label>
+                  <input id="aiMemory" type="number" value="10" min="1" max="30">
+                </div>
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">AI Provider</div>
+              <div class="ai-provider-list" id="aiProviderList">
+                <div class="nil">Using Groq (llama-3.1-8b-instant)</div>
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Conversation Log</div>
+              <div class="ai-log" id="aiLog"><div class="nil">No AI conversations yet</div></div>
+              <div class="ai-log-actions">
+                <button class="ab aw" id="btnAIClearLog">Clear Log</button>
+                <button class="ab ar" id="btnAIStopTask">⬛ Stop Task</button>
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Long-Term Memory</div>
+              <div id="aiMemoryStats" class="ai-hint" style="margin-bottom:6px">Select a bot to see memory stats</div>
+              <div id="aiMemoryList" style="max-height:220px;overflow-y:auto;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px">
+                <div class="nil">No long-term memories yet</div>
+              </div>
+              <div class="ai-log-actions" style="margin-top:6px">
+                <button class="ab aw" id="btnAIClearMemory">🧹 Clear Conversations</button>
+                <button class="ab ar" id="btnAIClearAllMemory">🗑 Clear All Memory</button>
+                <button class="ab aw" id="btnAIRefreshMemory">↻ Refresh</button>
+              </div>
+              <div class="ai-hint" style="margin-top:4px">Memory persists across restarts (SQLite). Store facts with <code>DO: remember key = value</code>.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">In-Game Usage</div>
+              <div class="cmds">
+                <code>% hello — talk to AI bot</code>
+                <code>% follow me — bot will follow you</code>
+                <code>% pvp me — bot fights you</code>
+                <code>% gear up — equips best available gear</code>
+                <code>% remember my base is at 100 64 200</code>
+                <code>% stop — stops current AI task</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spam Tab -->
+        <div class="tab-page" id="spamPage" style="display:none">
+          <div class="tp-inner">
+            <div class="tp-header">
+              <div class="tp-icon">💣</div>
+              <div class="tp-title">Spam System</div>
+              <div class="tp-desc">Organize texts into groups, replace words, randomize order, and spam with bots.</div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Spam Groups</div>
+              <div class="spam-grp-bar">
+                <div class="spam-grp-tabs" id="spamGrpTabs"></div>
+                <button class="spam-grp-add" id="btnSpamGrpAdd" title="New group">+</button>
+              </div>
+              <div class="spam-grp-meta" id="spamGrpMeta"></div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Texts <span class="badge" id="spamTextCount">0</span></div>
+              <div class="row">
+                <input id="spamTextInput" placeholder="Add spam text..." style="flex:1">
+                <button class="b bb bsq" id="btnSpamAddText">+</button>
+              </div>
+              <div id="spamTextList" style="margin-top:6px;max-height:220px;overflow-y:auto">
+                <div class="nil">No texts in this group</div>
+              </div>
+              <div class="brow mt4">
+                <button class="ab aw" id="btnSpamClearTexts">Clear Group</button>
+                <button class="ab abl" id="btnSpamRandomize">🔀 Randomize</button>
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Find &amp; Replace</div>
+              <div class="spam-replace-row">
+                <input id="spamFindInput" placeholder="Find word..." class="spam-rep-in">
+                <span class="spam-rep-arrow">→</span>
+                <input id="spamReplaceInput" placeholder="Replace with..." class="spam-rep-in">
+                <button class="b bb bsq" id="btnSpamReplace">↻</button>
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Cooldown</div>
+              <div class="ai-setting">
+                <label>Delay between messages (ms)</label>
+                <input id="spamCooldownInput" type="number" value="1500" min="200" max="30000" step="100">
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Controls</div>
+              <div class="brow">
+                <button class="b bg bs" id="btnSpamStartAll">▶ Start All</button>
+                <button class="b br bs" id="btnSpamStopAll">■ Stop All</button>
+              </div>
+              <div class="brow mt4">
+                <button class="b bb bs" id="btnSpamStartSelected">▶ Selected / Active</button>
+                <button class="b bgy bs" id="btnSpamStopSelected">■ Stop Selected</button>
+              </div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">Bot Status</div>
+              <div id="spamBotStatuses"><div class="nil">No bots online</div></div>
+            </div>
+            <div class="ai-section">
+              <div class="ai-section-h">In-Game Commands</div>
+              <div class="cmds">
+                <code>#spam — start with active group texts</code>
+                <code>#spam text here — add text + start</code>
+                <code>#stopspam — stop spamming</code>
+                <code>#stop / #kill — stops everything</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rules Tab -->
+        <div class="tab-page" id="rulesPage" style="display:none">
+          <div class="tp-inner">
+            <div class="tp-header">
+              <div class="tp-icon">🛡</div>
+              <div class="tp-title">Rules &amp; Filters</div>
+              <div class="tp-desc">Chat automations, blacklisted players, and blocked messages</div>
+            </div>
+
+            <!-- Chat Automations -->
+            <div class="ai-section">
+              <div class="ai-section-h">Chat Automations <span class="badge" id="autoRuleCount">0</span></div>
+              <div class="ai-hint" style="margin-bottom:8px">When a bot sees a message matching the trigger, it automatically responds. Perfect for auto-login, auto-register, etc.</div>
+              <div class="rules-add-row">
+                <input id="autoTriggerInput" placeholder="Trigger text..." class="rules-input">
+                <select id="autoMatchType" class="rules-sel">
+                  <option value="contains">Contains</option>
+                  <option value="exact">Exact</option>
+                  <option value="startswith">Starts With</option>
+                </select>
+                <input id="autoResponseInput" placeholder="Response (e.g. /login pass)..." class="rules-input rules-resp">
+                <input id="autoDelayInput" placeholder="Delay ms" type="number" value="600" class="rules-delay">
+                <button class="b bg bsq" id="btnAutoRuleAdd">+</button>
+              </div>
+              <div id="autoRuleList" style="margin-top:8px;max-height:260px;overflow-y:auto">
+                <div class="nil">No automations yet</div>
+              </div>
+              <div class="brow mt4">
+                <button class="ab ar" id="btnAutoRuleClearAll">Clear All</button>
+              </div>
+            </div>
+
+            <!-- Blacklist -->
+            <div class="ai-section">
+              <div class="ai-section-h">Blacklisted Players <span class="badge" id="blacklistCount">0</span></div>
+              <div class="ai-hint" style="margin-bottom:8px">Blacklisted players are completely ignored — bots won't listen to their commands, AI won't respond to them, automations won't fire for them.</div>
+              <div class="row">
+                <input id="blacklistInput" placeholder="Player name..." style="flex:1">
+                <button class="b br bsq" id="btnBlacklistAdd">+</button>
+              </div>
+              <div class="tags" id="blacklistTags" style="margin-top:6px"></div>
+            </div>
+
+            <!-- Blocked Messages -->
+            <div class="ai-section">
+              <div class="ai-section-h">Blocked Messages <span class="badge" id="blockedMsgCount">0</span></div>
+              <div class="ai-hint" style="margin-bottom:8px">Bots will never type these messages in chat. Leaders can override if they send the command directly. Match type: <b>Contains</b> or <b>Exact</b>.</div>
+              <div class="rules-add-row">
+                <input id="blockedMsgInput" placeholder="Message text..." class="rules-input">
+                <select id="blockedMsgType" class="rules-sel">
+                  <option value="contains">Contains</option>
+                  <option value="exact">Exact</option>
+                </select>
+                <button class="b br bsq" id="btnBlockedMsgAdd">+</button>
+              </div>
+              <div id="blockedMsgList" style="margin-top:8px;max-height:200px;overflow-y:auto">
+                <div class="nil">No blocked messages</div>
+              </div>
+              <div class="brow mt4">
+                <button class="ab ar" id="btnBlockedMsgClearAll">Clear All</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Chat Bar -->
+        <div class="chatbar" id="chatbar">
+          <input id="chatInput" placeholder="Type message..." disabled spellcheck="false">
+          <button class="b cmd-toggle" id="btnCmdMode">CMD</button>
+          <button class="b bb" id="btnSend" disabled>Send</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="side side-r">
+      <section class="box">
+        <div class="box-h">Players <span class="badge" id="playerCount">0</span></div>
+        <div class="plist" id="playerList"><div class="nil">No players</div></div>
+      </section>
+
+      <section class="box grow">
+        <div class="box-h">Console <button class="clr" id="btnClearConsole">[clear]</button></div>
+        <div class="cons" id="consoleMessages"></div>
+      </section>
+
+      <section class="box">
+        <div class="box-h">Commands</div>
+        <div class="cmds">
+          <code>#follow / #stop / #kill / #come</code>
+          <code>#attack / #chase / #guard [r]</code>
+          <code>#pvp &lt;player&gt; / #stoppvp</code>
+          <code>#mobfarm / #mobfarm N / #auto</code>
+          <code>#sfl / #sts / #wing / #circle / #shield</code>
+          <code>#takeover [r] / #roam / #scatter</code>
+          <code>#farm [block] / #goto / #find</code>
+          <code>#use / #eat / #slot / #drop / #dropall</code>
+          <code>#spam / #stopspam / #annoy</code>
+          <code>#debug / #pre / #help</code>
+          <code>%message — talk to AI bot</code>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<!-- LEADER MANAGER OVERLAY -->
+<div class="inv-overlay" id="leaderOverlay">
+  <div class="inv-popup ldr-popup">
+    <div class="inv-popup-h">
+      <span>Leader Manager</span>
+      <button class="clr" id="btnLeaderClose">[close]</button>
+    </div>
+    <div class="ldr-popup-b" id="leaderManager"></div>
+  </div>
+</div>
+
+<!-- GROUP MANAGER OVERLAY -->
+<div class="inv-overlay" id="groupOverlay">
+  <div class="inv-popup grp-popup">
+    <div class="inv-popup-h">
+      <span>👥 Group Manager</span>
+      <button class="clr" id="btnGroupClose">[close]</button>
+    </div>
+    <div class="grp-popup-b">
+      <div class="grp-top">
+        <div class="grp-top-desc">Create groups of bots and command them together in-game. Assign groups to leaders.</div>
+        <div class="grp-add-row">
+          <input id="groupInput" placeholder="New group name..." class="grp-add-input">
+          <button class="b bb bsq" id="btnAddGroup">+</button>
+        </div>
+        <div class="tags" id="groupList" style="margin-top:6px"></div>
+      </div>
+      <div class="grp-cards" id="groupManager"></div>
+      <div class="grp-footer">
+        <div class="grp-footer-note">💡 In-game: <code>##command groupname</code> or <code>##command groupid</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG OVERLAY -->
+<div class="inv-overlay" id="configOverlay">
+  <div class="inv-popup config-popup">
+    <div class="inv-popup-h">
+      <span>💾 Configs</span>
+      <button class="clr" id="btnConfigClose">[close]</button>
+    </div>
+    <div class="config-popup-b">
+      <div class="config-inner">
+        <select id="configSelect" class="config-select"><option value="">Default</option></select>
+        <div class="brow">
+          <button class="b bg bs" id="btnSaveConfig">Save</button>
+          <button class="b bb bs" id="btnLoadConfig">Load</button>
+          <button class="b br bs" id="btnDeleteConfig">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUEUE OVERLAY -->
+<div class="inv-overlay" id="queueOverlay">
+  <div class="inv-popup queue-popup">
+    <div class="inv-popup-h">
+      <span>Connection Queue</span>
+      <button class="clr" id="btnQueueClose">[close]</button>
+    </div>
+    <div class="queue-popup-b">
+      <div class="q-section">
+        <div class="q-section-h">In Queue <span class="badge" id="queueInCount">0</span></div>
+        <div id="queueActiveList" class="q-list"><div class="nil">Queue empty</div></div>
+        <div class="q-actions"><button class="b br bs" id="btnQueueClear">Clear Queue</button></div>
+      </div>
+      <div class="q-divider"></div>
+      <div class="q-section">
+        <div class="q-section-h">Offline Bots <span class="badge" id="queueOffCount">0</span></div>
+        <div id="queueOfflineList" class="q-list"><div class="nil">All bots online</div></div>
+        <div class="q-actions"><button class="b bg bs" id="btnQueueAddAll">Add All to Queue</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY OVERLAY -->
+<div class="inv-overlay" id="invOverlay">
+  <div class="inv-popup">
+    <div class="inv-popup-h">
+      <span id="invTitle">Inventory</span>
+      <button class="clr" id="btnInvClose">[close]</button>
+    </div>
+    <div class="inv-popup-b">
+      <div class="inv-side">
+        <div class="sp2" data-slot="5">Helm</div>
+        <div class="sp2" data-slot="6">Chest</div>
+        <div class="sp2" data-slot="7">Legs</div>
+        <div class="sp2" data-slot="8">Boots</div>
+        <div class="sp2 off2" data-slot="45">Off</div>
+      </div>
+      <div class="inv-main">
+        <div class="inv-label">Inventory</div>
+        <div class="igrid2" id="inventoryGrid"></div>
+        <div class="inv-label hb-l">Hotbar</div>
+        <div class="hgrid2" id="hotbarGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div class="ctx" id="contextMenu">
+  <div class="ci" data-action="equip-hand">Hold</div>
+  <div class="ci" data-action="equip-offhand">Offhand</div>
+  <div class="csp"></div>
+  <div class="ci" data-action="equip-head">Head</div>
+  <div class="ci" data-action="equip-torso">Chest</div>
+  <div class="ci" data-action="equip-legs">Legs</div>
+  <div class="ci" data-action="equip-feet">Feet</div>
+  <div class="csp"></div>
+  <div class="ci cred" data-action="drop">Drop</div>
+</div>
+
+<!-- BOT MANAGER OVERLAY — now with 3 columns: alias+auto-rejoin, leader assign, auto-rejoin toggle -->
+<div class="inv-overlay" id="botMgrOverlay">
+  <div class="inv-popup botmgr-popup">
+    <div class="inv-popup-h">
+      <span>⚡ Bot Manager</span>
+      <button class="clr" id="btnBotMgrClose">[close]</button>
+    </div>
+    <div class="botmgr-popup-b">
+      <div class="botmgr-desc">Configure bot aliases, auto-rejoin, and leader assignments.</div>
+      <div class="botmgr-columns">
+        <div class="botmgr-col">
+          <div class="botmgr-col-h">
+            <span class="botmgr-col-icon">🏷️</span>
+            <div>
+              <div class="botmgr-col-title">Alias &amp; Queue Auto-Join</div>
+              <div class="botmgr-col-sub">Set in-game aliases. Toggle queue on config load.</div>
+            </div>
+          </div>
+          <div class="botmgr-actions">
+            <button class="botmgr-sel-btn" id="btnAutoJoinAll">Select All</button>
+            <button class="botmgr-sel-btn" id="btnAutoJoinNone">Clear</button>
+          </div>
+          <div class="botmgr-list" id="botMgrJoinList"><div class="nil">No bots created</div></div>
+        </div>
+        <div class="botmgr-col">
+          <div class="botmgr-col-h">
+            <span class="botmgr-col-icon">🔄</span>
+            <div>
+              <div class="botmgr-col-title">Auto-Rejoin</div>
+              <div class="botmgr-col-sub">Per-bot auto-rejoin if kicked or dropped.</div>
+            </div>
+          </div>
+          <div class="botmgr-actions">
+            <button class="botmgr-sel-btn" id="btnAutoRejoinAll">Enable All</button>
+            <button class="botmgr-sel-btn" id="btnAutoRejoinNone">Disable All</button>
+          </div>
+          <div class="botmgr-list" id="botMgrRejoinList"><div class="nil">No bots created</div></div>
+        </div>
+        <div class="botmgr-col">
+          <div class="botmgr-col-h">
+            <span class="botmgr-col-icon">👑</span>
+            <div>
+              <div class="botmgr-col-title">Auto Assign to Leader</div>
+              <div class="botmgr-col-sub">Bots assigned to a leader on config load.</div>
+            </div>
+          </div>
+          <div class="botmgr-list" id="botMgrAssignList"><div class="nil">No bots created</div></div>
+        </div>
+      </div>
+      <div class="botmgr-footer">
+        <div class="botmgr-footer-note">💡 Aliases let leaders target bots in-game: <code>#w follow</code> or <code>follow #w</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
